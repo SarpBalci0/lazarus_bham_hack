@@ -1,43 +1,23 @@
-import React, { useState } from 'react';
-import ChatWindow from './components/Chat/ChatWindow';
-import InputBar from './components/Chat/InputBar';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import LoginPage from './pages/LoginPage';
+import ChatPage from './pages/ChatPage';
+import CalendarPage from './pages/CalendarPage';
+import ChallengePage from './pages/ChallengePage';
+import DashboardPage from './pages/DashboardPage';
+
+function PrivateRoute({ children }) {
+  const token = localStorage.getItem('token');
+  return token ? children : <Navigate to="/" replace />;
+}
 
 export default function App() {
-  const [messages, setMessages] = useState([
-    { text: "Hello! I’m your assistant.", sender: "ai" }
-  ]);
-const sendToBackend = async (text) => {
-  try {
-    const res = await fetch("http://localhost:5000/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text }),
-    });
-    const data = await res.json();
-    return data.reply;
-  } catch (err) {
-    console.error("Backend error:", err);
-    return "Error contacting backend.";
-  }
-};
-
-const handleSend = async (text) => {
-  // Add user message
-  setMessages((prev) => [...prev, { text, sender: "user" }]);
-
-  // Get reply from Python
-  const reply = await sendToBackend(text);
-
-  // Add Python reply
-  setMessages((prev) => [...prev, { text: reply, sender: "ai" }]);
-};
-
-
   return (
-    <div style={{ maxWidth: '600px', margin: '50px auto', fontFamily: 'Arial, sans-serif' }}>
-      <h1>Chat Demo</h1>
-      <ChatWindow messages={messages} />
-      <InputBar onSend={handleSend} />
-    </div>
+    <Routes>
+      <Route path="/" element={<LoginPage />} />
+      <Route path="/chat" element={<PrivateRoute><ChatPage /></PrivateRoute>} />
+      <Route path="/calendar" element={<PrivateRoute><CalendarPage /></PrivateRoute>} />
+      <Route path="/challenge/:day" element={<PrivateRoute><ChallengePage /></PrivateRoute>} />
+      <Route path="/dashboard" element={<PrivateRoute><DashboardPage /></PrivateRoute>} />
+    </Routes>
   );
 }

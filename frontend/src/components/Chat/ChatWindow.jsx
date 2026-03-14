@@ -1,32 +1,19 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import MessageBubble from './MessageBubble';
 
 export default function ChatWindow({ messages }) {
-  const containerRef = useRef(null);
+  const bottomRef = useRef(null);
 
   useEffect(() => {
-    if (containerRef.current) {
-      containerRef.current.scrollTop = containerRef.current.scrollHeight;
-    }
-  }, [messages]); // scroll when messages update
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages]);
 
   return (
-    <div
-      ref={containerRef}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '400px',
-        overflowY: 'auto',
-        padding: '10px',
-        border: '1px solid #ccc',
-        borderRadius: '8px',
-        backgroundColor: '#f9f9f9',
-      }}
-    >
+    <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1">
       {messages.map((msg, idx) => (
-        <MessageBubble key={idx} text={msg.text} sender={msg.sender} />
+        <MessageBubble key={idx} message={msg} />
       ))}
+      <div ref={bottomRef} />
     </div>
   );
 }

@@ -1,21 +1,16 @@
-import React from 'react';
-
-export default function MessageBubble({ text, sender }) {
-  const isUser = sender === 'user';
-
-  const bubbleStyle = {
-    maxWidth: '70%',
-    padding: '10px 15px',
-    margin: '5px 0',
-    borderRadius: '15px',
-    backgroundColor: isUser ? '#4f46e5' : '#e5e7eb', // purple for user, gray for AI
-    color: isUser ? 'white' : 'black',
-    alignSelf: isUser ? 'flex-end' : 'flex-start',
-  };
-
+export default function MessageBubble({ message }) {
+  const isUser = message.sender === 'user';
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', ...bubbleStyle }}>
-      {text}
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'} mb-3`}>
+      <div
+        className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+          isUser
+            ? 'bg-indigo-600 text-white rounded-br-sm'
+            : 'bg-gray-800 text-gray-100 rounded-bl-sm'
+        }`}
+      >
+        {message.text}
+      </div>
     </div>
   );
 }

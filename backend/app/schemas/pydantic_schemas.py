@@ -1,7 +1,7 @@
 from pydantic import BaseModel, EmailStr
 from uuid import UUID
 from datetime import datetime
-from typing import Optional
+from typing import Optional, List
 
 # --- Auth ---
 
@@ -58,6 +58,11 @@ class PlanOut(BaseModel):
 
 # --- Progress ---
 
+class ScorePoint(BaseModel):
+    day: int
+    score: int
+
+
 class ProgressOut(BaseModel):
     user_id: UUID
     total_submissions: int
@@ -65,3 +70,8 @@ class ProgressOut(BaseModel):
     avg_score: Optional[float]
     best_score: Optional[int]
     latest_submission_at: Optional[datetime]
+    completion_pct: int = 0
+    streak: int = 0
+    score_history: List[ScorePoint] = []
+
+    model_config = {"from_attributes": True}
