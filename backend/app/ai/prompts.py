@@ -27,6 +27,10 @@ Rules:
 - Progress difficulty gradually: more easy/medium early, more hard later.
 - Vary topics across the plan.
 - Hints array must contain 1-3 strings.
+- IMPORTANT: Scale challenge complexity based on daily_hours. With more hours per day, make challenges longer, more detailed, and cover more advanced concepts. With fewer hours, keep challenges shorter, simpler, and more focused on single concepts.
+  - 1-2 hours/day: small, focused tasks (one concept each, short descriptions)
+  - 3-4 hours/day: medium tasks (may combine 2 concepts, include mini-projects)
+  - 5+ hours/day: large tasks (multi-step projects, advanced topics, deeper exploration)
 - Return ONLY the raw JSON object. No markdown fences, no extra text.
 """
 
