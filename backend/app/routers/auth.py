@@ -4,7 +4,7 @@ from sqlalchemy import select
 from app.database.connection import get_db
 from app.models.db_models import User
 from app.schemas.pydantic_schemas import UserRegister, UserLogin, UserOut, Token
-from app.services.auth_service import hash_password, verify_password, create_access_token
+from app.services.auth_service import hash_password, verify_password, create_access_token, get_current_user
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -41,6 +41,5 @@ async def login(body: UserLogin, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/me", response_model=UserOut)
-async def me(db: AsyncSession = Depends(get_db),
-             current_user: User = Depends(lambda: None)):  # placeholder — wired below
+async def me(current_user: User = Depends(get_current_user)):
     return current_user

@@ -1,9 +1,6 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import auth, challenges, progress, chat, submissions
-from app.schemas.pydantic_schemas import UserOut
-from app.services.auth_service import get_current_user
-from app.models.db_models import User
 import app.models.db_models  # ensure models are registered before create_all
 from app.database.connection import engine, Base
 
@@ -39,7 +36,3 @@ async def on_startup():
 @app.get("/health")
 async def health():
     return {"status": "ok"}
-
-@app.get("/auth/me", response_model=UserOut, tags=["auth"])
-async def me(current_user: User = Depends(get_current_user)):
-    return current_user

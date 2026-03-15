@@ -78,12 +78,17 @@ export default function ChallengePage() {
     <div className="min-h-screen bg-gray-950 flex flex-col text-white">
       {/* Header */}
       <header className="border-b border-gray-800 px-6 py-3 flex items-center justify-between">
-        <button
-          onClick={() => navigate('/calendar')}
-          className="text-gray-400 hover:text-white text-sm transition-colors"
-        >
-          ← Back to Calendar
-        </button>
+        <div className="flex items-center gap-6">
+          <button onClick={() => navigate('/')} className="text-xl font-bold tracking-tight hover:opacity-80 transition-opacity">
+            <span className="text-white">re</span><span className="text-purple-400">code</span>
+          </button>
+          <button
+            onClick={() => navigate('/calendar')}
+            className="text-gray-400 hover:text-white text-sm transition-colors"
+          >
+            ← Back to Calendar
+          </button>
+        </div>
         <button
           onClick={handleSubmit}
           disabled={submitting}

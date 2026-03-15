@@ -24,3 +24,5 @@ export const submitCode = (data) => api.post('/submissions', data);
 
 // Progress
 export const getProgress = (userId) => api.get(`/progress/${userId}`);
+
+export default api;

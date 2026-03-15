@@ -17,7 +17,9 @@ export default function CalendarPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       {/* Header */}
       <header className="border-b border-gray-800 px-6 py-4 flex items-center justify-between">
-        <h1 className="font-semibold text-lg">Lazarus</h1>
+        <button onClick={() => navigate('/')} className="text-xl font-bold tracking-tight hover:opacity-80 transition-opacity">
+          <span className="text-white">re</span><span className="text-purple-400">code</span>
+        </button>
         <button
           onClick={() => navigate('/dashboard')}
           className="text-gray-400 hover:text-white text-sm transition-colors"

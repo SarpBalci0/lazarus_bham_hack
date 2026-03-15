@@ -7,7 +7,31 @@ from app.schemas.pydantic_schemas import ProgressOut, ScorePoint
 
 
 async def compute_progress(user_id: UUID, db: AsyncSession) -> ProgressOut:
-    # --- Basic aggregates ---
+    plan_result = await db.execute(
+        select(Plan).where(Plan.user_id == user_id).order_by(Plan.created_at.desc()).limit(1)
+    )
+    plan = plan_result.scalar_one_or_none()
+
+    if not plan:
+        return ProgressOut(
+            user_id=user_id,
+            total_submissions=0,
+            challenges_attempted=0,
+            avg_score=None,
+            best_score=None,
+            latest_submission_at=None,
+            completion_pct=0,
+            streak=0,
+            score_history=[],
+        )
+
+    plan_challenge_ids = select(Challenge.id).where(Challenge.plan_id == plan.id)
+
+    count_result = await db.execute(
+        select(func.count(Challenge.id)).where(Challenge.plan_id == plan.id)
+    )
+    total_challenges = count_result.scalar() or 0
+
     agg = await db.execute(
         select(
             func.count(Submission.id).label("total_submissions"),
@@ -15,31 +39,21 @@ async def compute_progress(user_id: UUID, db: AsyncSession) -> ProgressOut:
             func.avg(Submission.score).label("avg_score"),
             func.max(Submission.score).label("best_score"),
             func.max(Submission.submitted_at).label("latest_submission_at"),
-        ).where(Submission.user_id == user_id)
+        )
+        .where(Submission.user_id == user_id)
+        .where(Submission.challenge_id.in_(plan_challenge_ids))
     )
     row = agg.one()
 
-    # --- Total challenges in user's latest plan ---
-    plan_result = await db.execute(
-        select(Plan).where(Plan.user_id == user_id).order_by(Plan.created_at.desc()).limit(1)
-    )
-    plan = plan_result.scalar_one_or_none()
-    total_challenges = 0
-    if plan:
-        count_result = await db.execute(
-            select(func.count(Challenge.id)).where(Challenge.plan_id == plan.id)
-        )
-        total_challenges = count_result.scalar() or 0
-
     challenges_attempted = row.challenges_attempted or 0
     completion_pct = (
-        round(challenges_attempted / total_challenges * 100) if total_challenges else 0
+        min(round(challenges_attempted / total_challenges * 100), 100) if total_challenges else 0
     )
 
-    # --- Streak: consecutive calendar days with at least one submission ---
     dates_result = await db.execute(
         select(func.date(Submission.submitted_at).label("day"))
         .where(Submission.user_id == user_id)
+        .where(Submission.challenge_id.in_(plan_challenge_ids))
         .distinct()
         .order_by(func.date(Submission.submitted_at).desc())
     )
@@ -51,7 +65,6 @@ async def compute_progress(user_id: UUID, db: AsyncSession) -> ProgressOut:
         streak += 1
         check -= timedelta(days=1)
 
-    # --- Score history: best score per challenge, ordered by day_number ---
     history_result = await db.execute(
         select(
             Challenge.day_number,
@@ -59,6 +72,7 @@ async def compute_progress(user_id: UUID, db: AsyncSession) -> ProgressOut:
         )
         .join(Challenge, Submission.challenge_id == Challenge.id)
         .where(Submission.user_id == user_id)
+        .where(Submission.challenge_id.in_(plan_challenge_ids))
         .group_by(Challenge.day_number)
         .order_by(Challenge.day_number)
     )

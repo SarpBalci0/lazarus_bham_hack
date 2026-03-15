@@ -20,7 +20,9 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-950 text-white">
       {/* Header */}
       <header className="border-b border-gray-800 px-6 py-4 flex items-center justify-between">
-        <h1 className="font-semibold text-lg">Lazarus</h1>
+        <button onClick={() => navigate('/')} className="text-xl font-bold tracking-tight hover:opacity-80 transition-opacity">
+          <span className="text-white">re</span><span className="text-purple-400">code</span>
+        </button>
         <button
           onClick={() => navigate('/calendar')}
           className="text-gray-400 hover:text-white text-sm transition-colors"
@@ -49,7 +51,7 @@ export default function DashboardPage() {
             {/* Stat cards */}
             <div className="grid grid-cols-3 gap-4">
               <StatCard label="Completed" value={`${progress.completion_pct ?? 0}%`} />
-              <StatCard label="Avg Score" value={progress.avg_score ?? '—'} />
+              <StatCard label="Avg Score" value={progress.avg_score != null ? Number(progress.avg_score).toFixed(2) : '—'} />
               <StatCard label="Streak" value={`${progress.streak ?? 0}d`} />
             </div>
 

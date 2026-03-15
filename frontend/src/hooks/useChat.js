@@ -6,7 +6,7 @@ export function useChat() {
     {
       sender: 'ai',
       text:
-        "Hi! Tell me what you'd like to learn, how many days you have, and how many hours per day you can dedicate. Example: \"I want to learn C# with Unity, 20 days and 2 hours per day\".",
+        "Hi! Tell me what you'd like to build or learn, how many days you have, and how many hours per day you can dedicate. Be specific about your project!\n\nExample: \"I want to learn C# by building a car racing game in Unity, 20 days and 2 hours per day\".",
     },
   ]);
   const [loading, setLoading] = useState(false);
